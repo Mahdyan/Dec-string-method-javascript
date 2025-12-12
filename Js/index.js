@@ -1,4 +1,7 @@
 
+const searchInput = document.getElementById("searchInput");
+const searchBtn = document.getElementById("searchBtn");
+
 
 const products = [
   {
@@ -106,7 +109,63 @@ while(i < products.length){
 
         </div>`
     i+=1;
-    debugger
+    
 }
 
+function renderProducts(list) {
+  productsContainer.innerHTML = "";
 
+  list.forEach((product) => {
+    productsContainer.innerHTML += `
+      <div class="iphone">
+        <img src="${product.image}" alt="product photo">
+        <h3 class="name-size">${product.title}</h3>
+        <p>${product.description}</p>
+        <span class="new-price">${product.price_after_sale}$</span>
+        <span class="price">${product.old_price}$</span>
+
+        <div class="btns">
+          <button class="cart-icon">
+            <img src="./icons/Bag_alt.svg" alt="cart icon"> <span>Add to Cart</span>
+          </button>
+
+          <button class="hart-icon">
+            <img src="./icons/Favorite.svg" alt="hart icon">
+          </button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+searchBtn.addEventListener("click", () => {
+  const text = searchInput.value.toLowerCase();
+
+  const filtered = products.filter((p) =>
+    p.title.toLowerCase().includes(text) ||
+    p.description.toLowerCase().includes(text)
+  );
+
+  renderProducts(filtered);
+});
+
+const minPriceInput = document.getElementById("minPrice");
+const maxPriceInput = document.getElementById("maxPrice");
+const filterBtn = document.getElementById("filterBtn");
+
+filterBtn.addEventListener("click", () => {
+  const min = Number(minPriceInput.value);
+  const max = Number(maxPriceInput.value);
+
+  let filtered = products;
+
+  if (!isNaN(min) && min > 0) {
+    filtered = filtered.filter(p => p.price_after_sale >= min);
+  }
+
+  if (!isNaN(max) && max > 0) {
+    filtered = filtered.filter(p => p.price_after_sale <= max);
+  }
+
+  renderProducts(filtered);
+});
