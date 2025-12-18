@@ -11,15 +11,19 @@
 
     
     <div class="title">
-        <h1>Our Products</h1>
+        <h1>Our Products <span class="cart-indicator rounded-pill bg-primary">0</span></h1>
         <div></div>
+<p id="errorMsg" style="color:red;"></p>
 
         <div class="inputs mb-5 d-flex align-items-center gap-2">
             <input type="text" id="searchInput" placeholder="Search products...">
             <button id="searchBtn">Search</button>
-           <input type="number" id="minPrice" placeholder="minimum price ">
-          <input type="number" id="maxPrice" placeholder="maximum price">
-        <button id="filterBtn">Filter</button>
+           <input type="number" id="minPrice" placeholder="minimum price">
+<input type="number" id="maxPrice" placeholder="maximum price">
+<button id="filterBtn" type="button">Filter</button>
+
+<p id="errorMsg" style="color:red; display:none;"></p>
+
  
         </div>
     </div>
@@ -27,7 +31,7 @@
 
                         <div class="products-container container boxes ">
                           
-
+                   <p id="errorMsg" style="color:red; display:none;"></p>
                             
 
   </div>
@@ -39,7 +43,8 @@
  
     
 
+
 <script src="./bootstarp/bootstrap.bundle.min.js"></script>
-    <script src="./Js/index.js"></script>
+<script src="./Js/index.js"></script>
 </body>
 </html>

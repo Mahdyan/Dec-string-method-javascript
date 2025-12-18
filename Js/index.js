@@ -85,10 +85,13 @@ const products = [
     currency: "USD"
   }
 ];
-const productsContainer = document.getElementsByClassName('products-container')[0];
 
-let i =0;
-while(i < products.length){
+const cartIndicator = document.querySelector(".cart-indicator");
+const productsContainer = document.getElementsByClassName('products-container')[0];
+const cartProducts = [];
+
+
+for(let i =0;i < products.length;i++){
     productsContainer.innerHTML +=` <div class="iphone">
 
             <img src="${products[i].image}" alt="iphone foto">
@@ -98,8 +101,11 @@ while(i < products.length){
 
             
             <div class="btns">
-                <button class="cart-icon">
-                    <img src="./icons/Bag_alt.svg" alt="cart icon"> <span>Add to Cart</span>
+    ${cartProducts.includes(products[i].id)
+  ? `<button onclick="removeFromCart(${products[i].id})" class="cart-icon bs-success">Remove from Cart</button>`
+  : `<button onclick="addToCart(${products[i].id})" class="cart-icon">Add to Cart</button>`}
+
+                <button onclick="addToCard(${products[i].id})" class="cart-icon">
                 </button>
 
                 <button class="hart-icon">
@@ -108,9 +114,25 @@ while(i < products.length){
             </div>
 
         </div>`
-    i+=1;
+    
     
 }
+
+const addToCart = (id) => {
+  cartProducts.push(id);
+  renderProducts(products);
+  cartIndicator.textContent = cartProducts.length;
+};
+
+const removeFromCart = (id) => {
+  const index = cartProducts.indexOf(id);
+  if (index !== -1) cartProducts.splice(index, 1);
+  renderProducts(products);
+    cartIndicator.textContent = cartProducts.length;
+
+};
+
+
 
 function renderProducts(list) {
   productsContainer.innerHTML = "";
@@ -125,9 +147,11 @@ function renderProducts(list) {
         <span class="price">${product.old_price}$</span>
 
         <div class="btns">
-          <button class="cart-icon">
-            <img src="./icons/Bag_alt.svg" alt="cart icon"> <span>Add to Cart</span>
-          </button>
+          ${
+            cartProducts.includes(product.id)
+              ? `<button onclick="removeFromCart(${product.id})" class="cart-icon">Remove from Cart</button>`
+              : `<button onclick="addToCart(${product.id})" class="cart-icon">Add to Cart</button>`
+          }
 
           <button class="hart-icon">
             <img src="./icons/Favorite.svg" alt="hart icon">
@@ -136,36 +160,101 @@ function renderProducts(list) {
       </div>
     `;
   });
-}
-
-searchBtn.addEventListener("click", () => {
-  const text = searchInput.value.toLowerCase();
-
-  const filtered = products.filter((p) =>
-    p.title.toLowerCase().includes(text) ||
-    p.description.toLowerCase().includes(text)
-  );
-
-  renderProducts(filtered);
-});
+};
 
 const minPriceInput = document.getElementById("minPrice");
 const maxPriceInput = document.getElementById("maxPrice");
 const filterBtn = document.getElementById("filterBtn");
 
-filterBtn.addEventListener("click", () => {
-  const min = Number(minPriceInput.value);
-  const max = Number(maxPriceInput.value);
 
-  let filtered = products;
+const searchRegex = /^[a-zA-Z0-9\s]{2,}$/;
+const priceRegex = /^\d{2,4}$/;
 
-  if (!isNaN(min) && min > 0) {
-    filtered = filtered.filter(p => p.price_after_sale >= min);
+const errorMsg = document.getElementById("errorMsg");
+
+function showError(msg) {
+  errorMsg.innerText = msg;
+  errorMsg.style.display = "block";
+}
+
+function clearError() {
+  errorMsg.innerText = "";
+  errorMsg.style.display = "none";
+}
+
+
+searchBtn.addEventListener("click", () => {
+  const text = searchInput.value.trim();
+
+ 
+  if (!searchRegex.test(text)) {
+    showError("Search must be at least 2 characters");
+    return;
   }
 
-  if (!isNaN(max) && max > 0) {
-    filtered = filtered.filter(p => p.price_after_sale <= max);
+  clearError();
+
+  const filtered = products.filter(product =>
+    product.title.toLowerCase().includes(text.toLowerCase()) ||
+    product.description.toLowerCase().includes(text.toLowerCase())
+  );
+
+  if (filtered.length === 0) {
+    showError("No products found.");
   }
 
   renderProducts(filtered);
 });
+
+
+filterBtn.addEventListener("click", (e) => {
+  e.preventDefault(); 
+
+  const minVal = minPriceInput.value.trim();
+  const maxVal = maxPriceInput.value.trim();
+
+  if (!minVal && !maxVal) {
+    showError("Enter min or max price.");
+    return;
+  }
+
+  if (minVal && !priceRegex.test(minVal)) {
+    showError("Min price must be 2–4 digits.");
+    return;
+  }
+
+  if (maxVal && !priceRegex.test(maxVal)) {
+    showError("Max price must be 2–4 digits.");
+    return;
+  }
+
+  const min = Number(minVal);
+  const max = Number(maxVal);
+
+  if (minVal && maxVal && min > max) {
+    showError("Min price cannot be greater than max price.");
+    return;
+  }
+
+  clearError();
+
+  let filtered = products;
+
+  if (minVal) filtered = filtered.filter(p => p.price_after_sale >= min);
+  if (maxVal) filtered = filtered.filter(p => p.price_after_sale <= max);
+
+  if (!filtered.length) {
+    showError("No products in this price range.");
+    return;
+  }
+
+  renderProducts(filtered);
+});
+
+
+
+searchInput.addEventListener("input", clearError);
+minPriceInput.addEventListener("input", clearError);
+maxPriceInput.addEventListener("input", clearError);
+
+
